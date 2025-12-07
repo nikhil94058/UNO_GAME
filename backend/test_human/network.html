@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>UNO WebSocket Client</title>
+</head>
+<body>
+  <h1>UNO Test Client</h1>
+  
+  <div>
+    <input type="text" id="messageInput" placeholder="Type message here">
+    <button id="sendBtn">Send</button>
+  </div>
+
+  <div id="log" style="margin-top: 20px; white-space: pre-wrap;"></div>
+
+  <script>
+    const logDiv = document.getElementById('log');
+
+    // Connect to WebSocket server
+    const ws = new WebSocket('ws://localhost:8080');
+
+    ws.onopen = () => {
+      logDiv.textContent += 'Connected to UNO server!\n';
+    };
+
+    ws.onmessage = (event) => {
+      logDiv.textContent += 'Received: ' + event.data + '\n';
+    };
+
+    ws.onclose = () => {
+      logDiv.textContent += 'Disconnected from server.\n';
+    };
+
+    ws.onerror = (err) => {
+      logDiv.textContent += 'Error: ' + err.message + '\n';
+    };
+
+    // Send message on button click
+    document.getElementById('sendBtn').addEventListener('click', () => {
+      const msg = document.getElementById('messageInput').value;
+      if (msg && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'chat', data: msg }));
+        logDiv.textContent += 'Sent: ' + msg + '\n';
+        document.getElementById('messageInput').value = '';
+      }
+    });
+  </script>
+</body>
+</html>
